@@ -16,11 +16,11 @@ Keep track of your records, CDs and tapes in a single web page that runs on your
 
 | 1960s | 1980s |
 | --- | --- |
-| ![1960s layout](screenshots/dashboard-1960s.png) | ![1980s layout](screenshots/dashboard-1980s.png) |
+| ![1960s layout](dashboard-1960s.png) | ![1980s layout](dashboard-1980s.png) |
 | **1990s** | **2000s** |
-| ![1990s layout](screenshots/dashboard-1990s.png) | ![2000s layout](screenshots/dashboard-2000s.png) |
+| ![1990s layout](dashboard-1990s.png) | ![2000s layout](dashboard-2000s.png) |
 
-![Inventory page](screenshots/inventory-1970s.png)
+![Inventory page](inventory-1970s.png)
 
 ## Get started
 
