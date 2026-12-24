@@ -2,7 +2,7 @@
 
 Keep track of your records, CDs and tapes in a single web page that runs on your own computer. There is nothing to install, no account and no server.
 
-![1970s dashboard](screenshots/dashboard-1970s.png)
+![1970s dashboard](dashboard-1970s.png)
 
 ## Features
 
