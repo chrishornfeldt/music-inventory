@@ -200,6 +200,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}dialog h2{all:unset;display:block;fon
 dialog .big{font-weight:700;font-size:21px;margin:20px 0 4px}dialog .end{justify-content:flex-end;margin-top:22px}dialog .btn{border-radius:8px}
 dialog details{margin-top:12px;border-top:1px solid #ccc;padding-top:10px}dialog summary{cursor:pointer;font-weight:600}dialog ul{margin:8px 0 0;padding-left:20px;max-height:190px;overflow:auto;font-size:14px}
 .ck{display:flex;gap:10px;align-items:start;margin:8px 0}.ck input{width:20px!important;height:20px;min-height:0!important;margin:1px 0 0;flex:none}
+.play{margin-top:18px}
+.pick{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center;margin:6px 0 22px}.pick svg{width:100%;display:block}.pick p{margin:0 0 8px;overflow-wrap:anywhere}.pick .big{font:var(--hfont);font-size:30px;line-height:1.15;margin:0 0 6px}.pick .by{font-size:20px;font-weight:700}
+@keyframes spin{from{transform:rotate(-540deg)}to{transform:none}}.spin{transform-origin:100px 100px;animation:spin 1.3s cubic-bezier(.12,.7,.2,1)}.reel{transform-origin:69px 100px}.r2{transform-origin:131px 100px}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+[data-era="60"] .play{text-align:center;--acc:#ffd21a;--accink:#2c0a52}[data-era="60"] .play .btn{border:3px solid #2c0a52;padding-inline:26px}
+[data-era="70"] .play{--acc:#2b1409;--accink:#f2b632}[data-era="80"] .play{--acc:#000;--accink:#ffe600}[data-era="90"] .play{--acc:#dcec25;--accink:#111;margin-bottom:6px}[data-era="00"] .play{text-align:center}
 
 /* ---------- 60s: psychedelic concert poster. Rays, ripples, flowers, liquid lettering ---------- */
 [data-era="60"]{--bg:#ff8a1f;--ink:#2c0a52;--panel:#fff6d6;--pink:#2c0a52;--line:rgba(44,10,82,.24);--acc:#2c0a52;--accink:#ffd21a;--sel:#c70a62;--selink:#fff;--focus:#2c0a52;--field:#fff;--fink:#2c0a52;--fb:3px solid #2c0a52;--fr:16px;--r:99px;--err:#a80040;--rowon:#ffe27a;--toast:#2c0a52;--toastink:#ffd21a;--bar:#5a189a;--gap:12px;
@@ -391,6 +397,7 @@ body[data-era="80"]{display:block}
 [data-era="00"] .mast{background:#101010}[data-era="00"] .entry{background:#101010;padding-right:26px}
 }
 @media(max-width:640px){
+.pick{grid-template-columns:110px minmax(0,1fr);gap:14px}.pick .big{font-size:22px}.bar{flex-wrap:wrap}
 [data-era] #form{grid-template-columns:minmax(0,1fr)}
 [data-era="70"] .hero .in,[data-era="80"] .hero .in,[data-era="90"] .hero .in{display:block}[data-era] .facts{margin-top:18px}[data-era="00"] .facts{margin-top:0}[data-era="00"] .hero h1{margin-bottom:0}
 [data-era="60"] .hero .in{grid-template-columns:1fr 1fr}[data-era="60"] .num{grid-area:1/1/2/3;justify-self:center;min-width:240px}[data-era="60"] .facts div:nth-child(n){grid-column:auto;grid-row:auto;justify-self:stretch;width:auto;padding-inline:10px}
@@ -417,7 +424,7 @@ td.ar{grid-column:1/-1;font-weight:700}td.al{grid-column:1/-1}
 <div id="notice" class="notice" role="status" hidden></div>
 <main>
 <div id="dashboard" class="page dash">
-  <section class="panel hero"><h1>Dashboard</h1><div class="in" id="hero"></div></section>
+  <section class="panel hero"><h1>Dashboard</h1><div class="in" id="hero"></div><p class="play"><button class="btn main" id="playAll" data-act="play">Pick something to play</button></p></section>
   <section class="panel formats"><h2>By type</h2><div class="in" id="formats"></div></section>
   <section class="panel decades"><h2>By decade</h2><div class="in"><div id="decades"></div><p class="note" id="decNote"></p></div></section>
   <section class="panel artists"><h2>Most collected artists</h2><div class="in" id="artists"></div></section>
@@ -457,6 +464,10 @@ td.ar{grid-column:1/-1;font-weight:700}td.al{grid-column:1/-1}
   </div></section>
 </div>
 </main>
+<dialog id="playDlg" aria-labelledby="playT"><h2 id="playT">Play this</h2>
+  <div id="playOut" class="pick" aria-live="polite"></div>
+  <div class="btns end"><button class="btn" data-act="playClose">Close</button><button class="btn" data-act="playShow">Show in inventory</button><button class="btn main" id="playNext" data-act="playNext">Pick another</button></div>
+</dialog>
 <dialog id="importDlg" aria-labelledby="impT"><h2 id="impT">Initial import</h2>
   <p>Fill in the Excel template with your collection, save it, then choose it here. You'll see a preview before anything is added.</p>
   <div class="btns"><button class="btn" data-act="template">Download template</button><button class="btn main" data-act="pick">Choose filled-in file</button></div>
@@ -706,6 +717,7 @@ function renderDash(){
   const lo=ys.reduce((a,b)=>Math.min(a,b),9999),hi=ys.reduce((a,b)=>Math.max(a,b),0),month=Date.now()-30*864e5;
   const facts=[['Artists',by.size.toLocaleString()],['Years covered',ys.length?(lo===hi?lo:`${lo} to ${hi}`):'None yet'],['Added in the last 30 days',l.filter(r=>r.added>month).length.toLocaleString()],['Missing release year',l.filter(r=>!r.released).length.toLocaleString()],['Not graded',l.filter(r=>!r.condition).length.toLocaleString()],['Missing record label',l.filter(r=>!r.label).length.toLocaleString()]];
   $('#hero').innerHTML=`<p class="num d${Math.min(4,String(n).length)}"><b>${n}</b><span>${n===1?'title':'titles'}</span></p><dl class="facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  $('#playAll').disabled=!n;
   const none='<p>Nothing here yet. Add a title on the Inventory page.</p>';
   $('#formats').innerHTML=n?formatViz(l):none;
   if(ys.length){const d=new Map();for(const y of ys){const k=Math.floor(y/10)*10;d.set(k,(d.get(k)||0)+1)}
@@ -781,7 +793,7 @@ Lauryn Hill|The Miseducation of Lauryn Hill|CD|1998
 Daft Punk|Discovery|CD|2001
 Amy Winehouse|Back to Black|CD|2006`;
 function del(l,msg){const old=l.map(r=>({...r}));l.forEach(r=>put({...r,deleted:true}));if(l.some(r=>r.id===editing))resetForm();commit();toast(msg,()=>{old.forEach(put);commit()})}
-const ACT={import:openImport,template:getTemplate,pick:()=>$('#impFile').click(),closeImport:()=>dlg().close(),doImport,new:()=>link(false),open:()=>link(true),reconnect,unlink,backup,restore:()=>$('#restoreFile').click(),more:()=>{limit+=200;render()},
+const ACT={play:openPlay,playNext:()=>{pickOne();drawPlay()},playClose:()=>$('#playDlg').close(),playShow(){const r=items.get(PLAY.now);$('#playDlg').close();go({q:`${r.artist} ${r.album}`})},import:openImport,template:getTemplate,pick:()=>$('#impFile').click(),closeImport:()=>dlg().close(),doImport,new:()=>link(false),open:()=>link(true),reconnect,unlink,backup,restore:()=>$('#restoreFile').click(),more:()=>{limit+=200;render()},
   sample(){const t=Date.now();SAMPLES.split('\n').forEach((s,i)=>{const[artist,album,type,year]=s.split('|');put({id:uid(),artist,album,type,released:+year,pressed:null,condition:'',label:'',catalog:'',added:t+i,sample:true})});commit()},
   unsample(){del(all().filter(r=>r.sample),'Samples removed')}};
 /* ---------- Initial import: reads .xlsx files in the browser ---------- */
@@ -894,6 +906,29 @@ $('#form').addEventListener('input',hint);
 function startEdit(r){closeLook();editing=r.id;fA.value=r.artist;fB.value=r.album;fY.value=r.released||'';fP.value=r.pressed||'';fC.value=r.condition;fL.value=r.label;fN.value=r.catalog;$(`[name=type][value=${r.type}]`).checked=true;$('#formTitle').textContent='Edit title';$('#saveBtn').textContent='Save changes';$('#cancelBtn').hidden=false;msg('');render();$('.entry').scrollIntoView({block:'nearest'});fA.focus()}
 function resetForm(re){closeLook();editing=null;fA.value=fB.value=fY.value=fP.value=fC.value=fL.value=fN.value='';$('#formTitle').textContent='Add a title';$('#saveBtn').textContent='Add to inventory';$('#cancelBtn').hidden=true;msg('');if(re)render()}
 $('#cancelBtn').onclick=()=>resetForm(true);
+/* ---------- Pick something to play. Nothing repeats until every title has had a turn ---------- */
+const PLAY={now:null};
+const ART={
+  Record:'<g class="spin"><circle cx="100" cy="100" r="96" fill="#151515"/><g fill="none" stroke="#3a3a3a" stroke-width="1.5"><circle cx="100" cy="100" r="86"/><circle cx="100" cy="100" r="77"/><circle cx="100" cy="100" r="68"/><circle cx="100" cy="100" r="59"/><circle cx="100" cy="100" r="50"/></g><path d="M100 6A94 94 0 0 1 166 33L128 71A40 40 0 0 0 100 60Z" fill="#fff" opacity=".13"/><circle cx="100" cy="100" r="37" fill="var(--sel)"/><path d="M100 70A30 30 0 0 1 130 100" fill="none" stroke="var(--selink)" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="5" fill="#fff"/></g>',
+  CD:'<g class="spin"><circle cx="100" cy="100" r="96" fill="#d9dee3" stroke="#8d969e" stroke-width="2"/><path d="M100 100L41 24A96 96 0 0 1 100 4Z" fill="#7fd4f0" opacity=".8"/><path d="M100 100L100 4A96 96 0 0 1 150 18Z" fill="#c9a6f2" opacity=".8"/><path d="M100 100L159 176A96 96 0 0 1 100 196Z" fill="#f7b0cf" opacity=".8"/><path d="M100 100L100 196A96 96 0 0 1 50 182Z" fill="#f6e39a" opacity=".8"/><circle cx="100" cy="100" r="34" fill="#eef1f3" stroke="#8d969e" stroke-width="2"/><circle cx="100" cy="100" r="14" fill="#fff" stroke="#8d969e" stroke-width="2"/></g>',
+  Tape:'<rect x="5" y="38" width="190" height="124" rx="10" fill="#222"/><rect x="18" y="50" width="164" height="78" rx="5" fill="var(--sel)"/><rect x="28" y="58" width="144" height="16" fill="#fff"/><rect x="48" y="82" width="104" height="36" rx="18" fill="#222"/><g class="spin reel"><circle cx="69" cy="100" r="13" fill="#fff"/><path d="M69 87V113M56 100H82" stroke="#222" stroke-width="4"/></g><g class="spin reel r2"><circle cx="131" cy="100" r="13" fill="#fff"/><path d="M131 87V113M118 100H144" stroke="#222" stroke-width="4"/></g><path d="M48 162L56 138H144L152 162Z" fill="#444"/>'};
+const picked=()=>{try{const a=JSON.parse(pref('picked')||'[]');return Array.isArray(a)?a:[]}catch{return[]}};
+// everything you own, in every format; sample titles only count when there is nothing else
+function playPool(){const l=all(),own=l.filter(r=>!r.sample);return own.length?own:l}
+function pickOne(){
+  const pool=playPool();if(!pool.length){PLAY.now=null;return}
+  const ids=new Set(pool.map(r=>r.id));let used=picked().filter(i=>ids.has(i)),left=pool.filter(r=>!used.includes(r.id));
+  if(!left.length){const last=used.pop();used=[];left=pool.length>1?pool.filter(r=>r.id!==last):pool}   // everything has had a turn: start over
+  PLAY.now=left[Math.floor(Math.random()*left.length)].id;pref('picked',JSON.stringify([...used,PLAY.now]));
+}
+function drawPlay(){
+  const r=items.get(PLAY.now);
+  $('#playOut').innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true">${ART[r.type]}</svg><div><p class="big">${esc(r.album)}</p><p class="by">${esc(r.artist)}</p><p>${esc([r.type,yr(r),r.condition].filter(Boolean).join(', '))}${r.label||r.catalog?`<br>${esc([r.label,r.catalog].filter(Boolean).join(', '))}`:''}</p></div>`;
+  $('#playNext').disabled=playPool().length<2;
+}
+function openPlay(){pickOne();if(!PLAY.now)return;drawPlay();$('#playDlg').showModal();$('#playNext').focus()}
+$('#playDlg').onclick=e=>{if(e.target===$('#playDlg'))$('#playDlg').close()};
+
 /* ---------- Look up release year and record label at musicbrainz.org (only when the button is clicked) ---------- */
 const MB='https://musicbrainz.org/ws/2/';let mbNext=0,lookId=0;
 const norm=s=>fold(s||'').replace(/[^\p{L}\p{N}]+/gu,'');

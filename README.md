@@ -2,13 +2,14 @@
 
 Keep track of your records, CDs and tapes in a single web page that runs on your own computer. There is nothing to install, no account and no server.
 
-![1970s dashboard](dashboard-1970s.png)
+![1970s dashboard](screenshots/dashboard-1970s.png)
 
 ## Features
 
 - **Dashboard** with totals by type and decade, most collected artists, recent additions, and counts of missing details
 - **Inventory** with artist, album, type, release year, pressing year, condition, record label and catalog number
 - **Search, filter and sort**, including searches that ignore accents
+- **Pick something to play** for when you can't decide
 - **Excel import** from a template, with a preview before anything is added
 - **Reports** as PDF, Excel or Word
 - **Lookup** of release year and record label from [MusicBrainz](https://musicbrainz.org)
@@ -16,11 +17,11 @@ Keep track of your records, CDs and tapes in a single web page that runs on your
 
 | 1960s | 1980s |
 | --- | --- |
-| ![1960s layout](dashboard-1960s.png) | ![1980s layout](dashboard-1980s.png) |
+| ![1960s layout](screenshots/dashboard-1960s.png) | ![1980s layout](screenshots/dashboard-1980s.png) |
 | **1990s** | **2000s** |
-| ![1990s layout](dashboard-1990s.png) | ![2000s layout](dashboard-2000s.png) |
+| ![1990s layout](screenshots/dashboard-1990s.png) | ![2000s layout](screenshots/dashboard-2000s.png) |
 
-![Inventory page](inventory-1970s.png)
+![Inventory page](screenshots/inventory-1970s.png)
 
 ## Get started
 
@@ -56,6 +57,12 @@ Fill in `Music Inventory Import Template.xlsx`, then choose **Initial import** o
 | Catalog number | No | Leading zeros are kept |
 
 You can import the same file again. Titles you already have are skipped, and blank details can be filled in without changing what you entered.
+
+## Pick something to play
+
+![A random pick](screenshots/random-pick.png)
+
+Click **Pick something to play** on the Dashboard and the app chooses a title at random from your whole inventory: records, CDs and tapes together. Click **Pick another** if you're not in the mood. Nothing repeats until every title has had a turn.
 
 ## Look up year and label
 
